@@ -1,36 +1,123 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Student Management System (SMS)
 
-## Getting Started
+A school portal built with **Next.js (App Router, TypeScript)**, **Firebase Authentication** (email/password), **Supabase** (database) and **Tailwind CSS** with responsive charts powered by Recharts.
 
-First, run the development server:
+## Features
+
+### Authentication (Firebase email & password)
+- Register as a **student** or **teacher**
+- Login / logout
+- Route guard that redirects unauthenticated users to `/login`
+
+### Dashboard
+- Role-aware sidebar (student vs teacher navigation)
+- Responsive layout: slide-in sidebar on mobile, fixed sidebar on desktop
+
+### Student
+- **Attendance** — personal attendance log, rate and trend chart
+- **Leave / Sick** — apply for sick/casual/other leave and track status
+- **Report** — term-wise marks with totals, percentages and grades (A–F)
+- **Statistics** — attendance trend, marks-by-subject chart, leave breakdown
+
+### Teacher
+- **Attendance** — pick a date and mark Present / Late / Absent per student
+- **Approve Leave / Sick** — approve or reject requests with an optional note
+- **Students** — searchable roster and "add student" modal
+- **Statistics** — attendance trend, grade distribution, leave breakdown
+
+## Stack
+
+| Concern      | Tool                        |
+| ------------ | --------------------------- |
+| Framework    | Next.js 16 (App Router)     |
+| Language     | TypeScript                  |
+| Styling      | Tailwind CSS v4             |
+| Auth         | Firebase Auth (email/password) |
+| Database     | Supabase                    |
+| Charts       | Recharts                    |
+
+## Project structure
+
+```
+src/
+├── app/
+│   ├── page.tsx                    # Landing page
+│   ├── login/page.tsx              # Login form
+│   ├── register/page.tsx           # Register form (role selection)
+│   ├── dashboard/
+│   │   ├── layout.tsx              # Protected layout (sidebar + topbar)
+│   │   ├── page.tsx                # Dashboard home
+│   │   ├── student/                # Attendance, leave, report, statistics
+│   │   └── teacher/                # Attendance, approvals, students, statistics
+├── components/
+│   ├── auth/AuthGuard.tsx          # Redirects unauthenticated users
+│   ├── charts/                     # Recharts wrappers
+│   ├── dashboard/DashboardHome.tsx # Role-aware home with quick links
+│   ├── layout/                     # Sidebar, Topbar, StatCard
+│   ├── student/                    # Student feature components
+│   ├── teacher/                    # Teacher feature components
+│   └── ui/                         # Button, Input, Select, Card, Table, ...
+├── context/AuthContext.tsx         # Firebase auth state provider
+└── lib/
+    ├── env.ts                      # Reads NEXT_PUBLIC_* environment variables
+    ├── firebase.ts                 # Firebase app + auth init
+    ├── supabase.ts                 # Supabase client init
+    ├── demo.ts                     # Sample data (used when not configured)
+    ├── db.ts                       # Data layer (Supabase or demo fallback)
+    ├── types.ts                    # Shared TypeScript types
+    └── utils.ts                    # Helpers
+```
+
+## Getting started
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure environment variables
+
+Copy `.env.local.example` to `.env.local` and fill in the values.
+
+```bash
+copy .env.local.example .env.local
+```
+
+### 3. Setup Firebase
+
+1. Go to [Firebase Console](https://console.firebase.google.com) → create a project.
+2. Add a **Web app** and copy the config values into `.env.local`.
+3. Under **Authentication → Sign-in method**, enable **Email/Password**.
+
+### 4. Setup Supabase
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Open **Project Settings → API** and copy the **Project URL** and **anon public key** into `.env.local`.
+3. Open the **SQL Editor** and run the script in [`supabase/schema.sql`](supabase/schema.sql) to create the tables and policies.
+
+### 5. Run
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Demo mode
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+If the Firebase/Supabase keys in `.env.local` are empty, the app runs in **demo mode**:
 
-## Learn More
+- The login page shows one-click **"Sign in as Student"** and **"Sign in as Teacher"** buttons.
+- All pages work with bundled sample data (in-memory, resets on reload).
 
-To learn more about Next.js, take a look at the following resources:
+This lets you explore the whole UI before connecting real services.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Useful commands
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run dev       # Start the dev server
+npm run build     # Production build (type-checked)
+npm run start     # Serve the production build
+npm run lint      # ESLint
+```
